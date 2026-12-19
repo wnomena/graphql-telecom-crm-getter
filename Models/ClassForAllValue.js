@@ -3,21 +3,23 @@ const {
         ClientStatus,
         Offer,
         Client,
-        OfferOptionCategory,
         OfferOption,
         ClientOfferOption,
         EquipmentStock,
         Equipment,
         Invoice,
         InvoiceItem,
+        DiscountStock,
         Discount,
         CommercialGesture,
         CreditNote,
+        ActivationStepOption,
         Activation,
         Moving,
-        MovingStep,
+        MovingStepOption,
+        MovingStepProgress,
         Termination,
-        TerminationStep,
+        TerminationStepOption,
         Message
     } = require('./ModelClasses.js');
 
@@ -37,24 +39,28 @@ const {
         #invoices = [];
         /** @type {InstanceType<typeof InvoiceItem>[]} */
         #invoiceItems = [];
+        /** @type {InstanceType<typeof DiscountStock>[]} */
+        #discountStocks = [];
         /** @type {InstanceType<typeof Activation>[]} */
         #activations = [];
+        /** @type {InstanceType<typeof ActivationStepOption>[]} */
+        #activationStepOptions = [];
         /** @type {InstanceType<typeof Moving>[]} */
         #movings = [];
-        /** @type {InstanceType<typeof MovingStep>[]} */
-        #movingSteps = [];
+        /** @type {InstanceType<typeof MovingStepOption>[]} */
+        #movingStepOptions = [];
+        /** @type {InstanceType<typeof MovingStepProgress>[]} */
+        #movingStepProgresses = [];
         /** @type {InstanceType<typeof Termination>[]} */
         #terminations = [];
-        /** @type {InstanceType<typeof TerminationStep>[]} */
-        #terminationSteps = [];
+        /** @type {InstanceType<typeof TerminationStepOption>[]} */
+        #terminationStepOptions = [];
         /** @type {InstanceType<typeof Message>[]} */
         #messages = [];
         /** @type {InstanceType<typeof ClientStatus>[]} */
         #clientStatuses = [];
         /** @type {InstanceType<typeof Offer>[]} */
         #offers = [];
-        /** @type {InstanceType<typeof OfferOptionCategory>[]} */
-        #offerOptionCategories = [];
         /** @type {InstanceType<typeof OfferOption>[]} */
         #offerOptions = [];
         /** @type {InstanceType<typeof ClientOfferOption>[]} */
@@ -102,12 +108,28 @@ const {
             this.#invoiceItems = value;
         }
 
+        /** @returns {InstanceType<typeof DiscountStock>[]} */
+        get discountStocks() { return this.#discountStocks; }
+        /** @param {InstanceType<typeof DiscountStock>[]} value */
+        set discountStocks(value) {
+            assertModelRows(value, DiscountStock, 'discountStocks');
+            this.#discountStocks = value;
+        }
+
         /** @returns {InstanceType<typeof Activation>[]} */
         get activations() { return this.#activations; }
         /** @param {InstanceType<typeof Activation>[]} value */
         set activations(value) {
             assertModelRows(value, Activation, 'activations');
             this.#activations = value;
+        }
+
+        /** @returns {InstanceType<typeof ActivationStepOption>[]} */
+        get activationStepOptions() { return this.#activationStepOptions; }
+        /** @param {InstanceType<typeof ActivationStepOption>[]} value */
+        set activationStepOptions(value) {
+            assertModelRows(value, ActivationStepOption, 'activationStepOptions');
+            this.#activationStepOptions = value;
         }
 
         /** @returns {InstanceType<typeof Moving>[]} */
@@ -118,12 +140,20 @@ const {
             this.#movings = value;
         }
 
-        /** @returns {InstanceType<typeof MovingStep>[]} */
-        get movingSteps() { return this.#movingSteps; }
-        /** @param {InstanceType<typeof MovingStep>[]} value */
-        set movingSteps(value) {
-            assertModelRows(value, MovingStep, 'movingSteps');
-            this.#movingSteps = value;
+        /** @returns {InstanceType<typeof MovingStepOption>[]} */
+        get movingStepOptions() { return this.#movingStepOptions; }
+        /** @param {InstanceType<typeof MovingStepOption>[]} value */
+        set movingStepOptions(value) {
+            assertModelRows(value, MovingStepOption, 'movingStepOptions');
+            this.#movingStepOptions = value;
+        }
+
+        /** @returns {InstanceType<typeof MovingStepProgress>[]} */
+        get movingStepProgresses() { return this.#movingStepProgresses; }
+        /** @param {InstanceType<typeof MovingStepProgress>[]} value */
+        set movingStepProgresses(value) {
+            assertModelRows(value, MovingStepProgress, 'movingStepProgresses');
+            this.#movingStepProgresses = value;
         }
 
         /** @returns {InstanceType<typeof Termination>[]} */
@@ -134,12 +164,12 @@ const {
             this.#terminations = value;
         }
 
-        /** @returns {InstanceType<typeof TerminationStep>[]} */
-        get terminationSteps() { return this.#terminationSteps; }
-        /** @param {InstanceType<typeof TerminationStep>[]} value */
-        set terminationSteps(value) {
-            assertModelRows(value, TerminationStep, 'terminationSteps');
-            this.#terminationSteps = value;
+        /** @returns {InstanceType<typeof TerminationStepOption>[]} */
+        get terminationStepOptions() { return this.#terminationStepOptions; }
+        /** @param {InstanceType<typeof TerminationStepOption>[]} value */
+        set terminationStepOptions(value) {
+            assertModelRows(value, TerminationStepOption, 'terminationStepOptions');
+            this.#terminationStepOptions = value;
         }
 
         /** @returns {InstanceType<typeof Message>[]} */
@@ -164,14 +194,6 @@ const {
         set offers(value) {
             assertModelRows(value, Offer, 'offers');
             this.#offers = value;
-        }
-
-        /** @returns {InstanceType<typeof OfferOptionCategory>[]} */
-        get offerOptionCategories() { return this.#offerOptionCategories; }
-        /** @param {InstanceType<typeof OfferOptionCategory>[]} value */
-        set offerOptionCategories(value) {
-            assertModelRows(value, OfferOptionCategory, 'offerOptionCategories');
-            this.#offerOptionCategories = value;
         }
 
         /** @returns {InstanceType<typeof OfferOption>[]} */

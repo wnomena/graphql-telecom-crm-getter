@@ -8,7 +8,7 @@ API GraphQL en lecture seule pour consulter les données du CRM télécom. Elle 
 - MySQL
 - Une base `telecom_crm` créée avec les tables correspondant au schéma SQL du projet
 
-Le serveur vérifie la connexion à MySQL avant d'ouvrir l'endpoint. Il ne crée ni la base ni les tables automatiquement et n'exécute pas `sequelize.sync()`.
+Le serveur vérifie la connexion à MySQL et charge les 22 tables en mémoire avant d'ouvrir l'endpoint. Le cache est rafraîchi périodiquement. Il ne crée ni la base ni les tables automatiquement et n'exécute pas `sequelize.sync()`.
 
 ## Installation
 
@@ -42,24 +42,26 @@ Chaque modèle expose une requête de liste et une requête singulière par iden
 | Statuts clients | `clientStatuses` | `clientStatus(id: ID!)` |
 | Offres | `offers` | `offer(id: ID!)` |
 | Clients | `clients` | `client(id: ID!)` |
-| Catégories d'options | `offerOptionCategories` | `offerOptionCategory(id: ID!)` |
 | Options d'offres | `offerOptions` | `offerOption(id: ID!)` |
 | Options souscrites | `clientOfferOptions` | `clientOfferOption(id: ID!)` |
 | Stock d'équipements | `equipmentStocks` | `equipmentStock(id: ID!)` |
 | Équipements clients | `equipments` | `equipment(id: ID!)` |
 | Factures | `invoices` | `invoice(id: ID!)` |
 | Lignes de facture | `invoiceItems` | `invoiceItem(id: ID!)` |
+| Stock de remises | `discountStocks` | `discountStock(id: ID!)` |
 | Remises | `discounts` | `discount(id: ID!)` |
 | Gestes commerciaux | `commercialGestures` | `commercialGesture(id: ID!)` |
 | Avoirs | `creditNotes` | `creditNote(id: ID!)` |
+| Options d'activation | `activationStepOptions` | `activationStepOption(id: ID!)` |
 | Activations | `activations` | `activation(id: ID!)` |
 | Déménagements | `movings` | `moving(id: ID!)` |
-| Étapes de déménagement | `movingSteps` | `movingStep(id: ID!)` |
+| Options d'étape de déménagement | `movingStepOptions` | `movingStepOption(id: ID!)` |
+| Progression des étapes de déménagement | `movingStepProgresses` | `movingStepProgress(id: ID!)` |
 | Résiliations | `terminations` | `termination(id: ID!)` |
-| Étapes de résiliation | `terminationSteps` | `terminationStep(id: ID!)` |
+| Options d'étape de résiliation | `terminationStepOptions` | `terminationStepOption(id: ID!)` |
 | Messages | `messages` | `message(id: ID!)` |
 
-Les champs d'une table sont sélectionnés explicitement dans la requête. Les associations disponibles peuvent être demandées dans le même bloc GraphQL, par exemple `clientStatus`, `offer`, `invoices`, `equipments` ou `messages` pour un client.
+Les champs d'une table sont sélectionnés explicitement dans la requête. Les associations disponibles peuvent être demandées dans le même bloc GraphQL, par exemple `clientStatus`, `offer`, `invoices`, `equipments` ou `messages` pour un client. Les démarches utilisent des options partagées et des progressions propres à chaque dossier; elles ne correspondent pas à des tables de « steps » génériques.
 
 ## Exemple : tous les clients
 
@@ -77,7 +79,6 @@ query TousLesClients {
     postal_code
     department
     status_id
-    status_since
     contract_type
     activation_date
     offer_id
@@ -144,6 +145,6 @@ curl --request POST \
 
 ## Types GraphQL
 
-Les types GraphQL et les champs scalaires sont générés à partir des attributs des modèles Sequelize. Les relations sont résolues à partir des associations Sequelize définies entre les modèles. Les identifiants sont exposés comme `ID`, les champs décimaux et les grands entiers comme `String` pour préserver leur précision; les dates sont également exposées comme chaînes.
+Les types GraphQL et les champs scalaires sont générés à partir des attributs des modèles Sequelize. Les relations sont résolues depuis le cache chargé en mémoire. Les identifiants sont exposés comme `ID`, les champs décimaux et les grands entiers comme `String` pour préserver leur précision; les dates sont également exposées comme chaînes.
 
 Les listes retournent actuellement tous les enregistrements de la table, sans pagination. Cette API n'expose pas encore de mutations.
