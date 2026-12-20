@@ -147,4 +147,4 @@ curl --request POST \
 
 Les types GraphQL et les champs scalaires sont générés à partir des attributs des modèles Sequelize. Les relations sont résolues depuis le cache chargé en mémoire. Les identifiants sont exposés comme `ID`, les champs décimaux et les grands entiers comme `String` pour préserver leur précision; les dates sont également exposées comme chaînes.
 
-Les listes retournent actuellement tous les enregistrements de la table, sans pagination. Cette API n'expose pas encore de mutations.
+Les requêtes de liste acceptent les arguments facultatifs `limit` et `offset` pour parcourir les résultats par pages. Sans ces arguments, elles retournent tous les enregistrements, comme auparavant. Cette API n'expose pas encore de mutations.

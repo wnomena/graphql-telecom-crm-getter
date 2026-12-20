@@ -15,6 +15,7 @@ const {
         CreditNote,
         ActivationStepOption,
         Activation,
+        ActivationLog,
         Moving,
         MovingStepOption,
         MovingStepProgress,
@@ -43,6 +44,8 @@ const {
         #discountStocks = [];
         /** @type {InstanceType<typeof Activation>[]} */
         #activations = [];
+        /** @type {InstanceType<typeof ActivationLog>[]} */
+        #activationLogs = [];
         /** @type {InstanceType<typeof ActivationStepOption>[]} */
         #activationStepOptions = [];
         /** @type {InstanceType<typeof Moving>[]} */
@@ -122,6 +125,14 @@ const {
         set activations(value) {
             assertModelRows(value, Activation, 'activations');
             this.#activations = value;
+        }
+
+        /** @returns {InstanceType<typeof ActivationLog>[]} */
+        get activationLogs() { return this.#activationLogs; }
+        /** @param {InstanceType<typeof ActivationLog>[]} value */
+        set activationLogs(value) {
+            assertModelRows(value, ActivationLog, 'activationLogs');
+            this.#activationLogs = value;
         }
 
         /** @returns {InstanceType<typeof ActivationStepOption>[]} */

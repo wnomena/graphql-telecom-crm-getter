@@ -34,6 +34,7 @@ const {
   CreditNote,
   ActivationStepOption,
   Activation,
+  ActivationLog,
   Moving,
   MovingStepOption,
   MovingStepProgress,
@@ -43,6 +44,7 @@ const {
 } = models;
 
 const modelValues = new ClassForAllValue();
+let latestActivationLogs = new Map();
 
 // Décrit chaque modèle exposé par l'API : noms des champs GraphQL et relations Sequelize.
 // `many` indique si la relation renvoie une liste ; `required` si elle peut être nulle.
@@ -72,8 +74,7 @@ const modelDefinitions = [
     plural: 'offers',
     singular: 'offer',
     relations: {
-      clients: { model: Client, many: true },
-      clientOfferOptions: { model: ClientOfferOption, many: true }
+      clients: { model: Client, many: true }
     }
   },
   {
@@ -110,7 +111,6 @@ const modelDefinitions = [
     singular: 'clientOfferOption',
     relations: {
       client: { model: Client, many: false, required: true },
-      offer: { model: Offer, many: false, required: true },
       option: { model: OfferOption, many: false, required: true }
     }
   },
@@ -138,8 +138,7 @@ const modelDefinitions = [
     singular: 'invoice',
     relations: {
       client: { model: Client, many: false, required: true },
-      items: { model: InvoiceItem, many: true },
-      creditNotes: { model: CreditNote, many: true }
+      items: { model: InvoiceItem, many: true }
     }
   },
   {
@@ -184,7 +183,6 @@ const modelDefinitions = [
     singular: 'creditNote',
     relations: {
       client: { model: Client, many: false, required: true },
-      invoice: { model: Invoice, many: false },
       agent: { model: Agent, many: false, required: true }
     }
   },
@@ -202,8 +200,16 @@ const modelDefinitions = [
     singular: 'activation',
     relations: {
       client: { model: Client, many: false, required: true },
-      activationStepOption: { model: ActivationStepOption, many: false }
+      activationStepOption: { model: ActivationStepOption, many: false },
+      activationLogs: { model: ActivationLog, many: true }
     }
+  },
+  {
+    model: ActivationLog,
+    collection: 'activationLogs',
+    plural: 'activationLogs',
+    singular: 'activationLog',
+    relations: { activation: { model: Activation, many: false, required: true } }
   },
   {
     model: Moving,
@@ -348,6 +354,13 @@ for (const definition of modelDefinitions) {
         };
       }
 
+      if (definition.model === Activation) {
+        fields.latestActivationLog = {
+          type: modelTypes.get(ActivationLog),
+          resolve: parent => latestActivationLogs.get(String(parent.get('id'))) || null
+        };
+      }
+
       return fields;
     }
   }));
@@ -362,7 +375,21 @@ for (const definition of modelDefinitions) {
 
   queryFields[definition.plural] = {
     type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(modelType))),
-    resolve: () => modelValues[definition.collection]
+    args: {
+      limit: { type: GraphQLInt },
+      offset: { type: GraphQLInt },
+      ...(definition.model === Activation ? { status: { type: GraphQLString } } : {})
+    },
+    resolve: (_, { limit, offset, status }) => {
+      let rows = modelValues[definition.collection];
+      if (definition.model === Activation && status !== undefined) {
+        rows = rows.filter(row => row.get('status') === status);
+      }
+      const start = Math.max(0, offset ?? 0);
+      return limit === undefined
+        ? rows.slice(start)
+        : rows.slice(start, start + Math.max(0, limit));
+    }
   };
 
   queryFields[definition.singular] = {
@@ -398,6 +425,19 @@ async function refreshCache() {
   modelDefinitions.forEach((definition, index) => {
     modelValues[definition.collection] = rowsByCollection[index];
   });
+
+  const activationLogDefinition = modelDefinitions.find(definition => definition.model === ActivationLog);
+  latestActivationLogs = new Map();
+  for (const log of modelValues[activationLogDefinition.collection]) {
+    const activationId = String(log.get('activation_id'));
+    const current = latestActivationLogs.get(activationId);
+    if (!current || new Date(log.get('created_at')) > new Date(current.get('created_at')) || (
+      new Date(log.get('created_at')).getTime() === new Date(current.get('created_at')).getTime() &&
+      Number(log.get('id')) > Number(current.get('id'))
+    )) {
+      latestActivationLogs.set(activationId, log);
+    }
+  }
 }
 
 // Programme le rafraîchissement suivant après la fin du précédent pour éviter
