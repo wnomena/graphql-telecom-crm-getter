@@ -20,6 +20,7 @@ const {
         MovingStepOption,
         MovingStepProgress,
         Termination,
+        TerminationLog,
         TerminationStepOption,
         Message
     } = require('./ModelClasses.js');
@@ -56,6 +57,8 @@ const {
         #movingStepProgresses = [];
         /** @type {InstanceType<typeof Termination>[]} */
         #terminations = [];
+        /** @type {InstanceType<typeof TerminationLog>[]} */
+        #terminationLogs = [];
         /** @type {InstanceType<typeof TerminationStepOption>[]} */
         #terminationStepOptions = [];
         /** @type {InstanceType<typeof Message>[]} */
@@ -173,6 +176,14 @@ const {
         set terminations(value) {
             assertModelRows(value, Termination, 'terminations');
             this.#terminations = value;
+        }
+
+        /** @returns {InstanceType<typeof TerminationLog>[]} */
+        get terminationLogs() { return this.#terminationLogs; }
+        /** @param {InstanceType<typeof TerminationLog>[]} value */
+        set terminationLogs(value) {
+            assertModelRows(value, TerminationLog, 'terminationLogs');
+            this.#terminationLogs = value;
         }
 
         /** @returns {InstanceType<typeof TerminationStepOption>[]} */

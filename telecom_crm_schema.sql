@@ -55,7 +55,7 @@ CREATE TABLE `activations` (
   KEY `fk_activations_client` (`client_id`),
   KEY `fk_activations_step_option` (`activation_step_option_id`),
   CONSTRAINT `fk_activations_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_activations_step_option` FOREIGN KEY (`activation_step_option_id`) REFERENCES `activation_step_option` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_activations_step_option` FOREIGN KEY (`activation_step_option_id`) REFERENCES `activation_step_option` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -104,7 +104,7 @@ CREATE TABLE `client_interventions` (
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_client_interventions_activation`
     FOREIGN KEY (`activation_id`) REFERENCES `activations` (`id`)
-    ON DELETE SET NULL ON UPDATE CASCADE
+    ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -147,7 +147,7 @@ CREATE TABLE `client_offer_options` (
   KEY `fk_client_offer_options_client` (`client_id`),
   KEY `fk_client_offer_options_option` (`option_id`),
   CONSTRAINT `fk_client_offer_options_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_client_offer_options_option` FOREIGN KEY (`option_id`) REFERENCES `offer_options` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_client_offer_options_option` FOREIGN KEY (`option_id`) REFERENCES `offer_options` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -198,8 +198,8 @@ CREATE TABLE `clients` (
   UNIQUE KEY `client_number` (`client_number`),
   KEY `fk_clients_status` (`status_id`),
   KEY `fk_clients_offer` (`offer_id`),
-  CONSTRAINT `fk_clients_offer` FOREIGN KEY (`offer_id`) REFERENCES `offers` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-  CONSTRAINT `fk_clients_status` FOREIGN KEY (`status_id`) REFERENCES `client_statuses` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_clients_offer` FOREIGN KEY (`offer_id`) REFERENCES `offers` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_clients_status` FOREIGN KEY (`status_id`) REFERENCES `client_statuses` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -227,7 +227,7 @@ CREATE TABLE `commercial_gestures` (
   PRIMARY KEY (`id`),
   KEY `fk_commercial_gestures_client` (`client_id`),
   KEY `fk_commercial_gestures_agent` (`agent_id`),
-  CONSTRAINT `fk_commercial_gestures_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_commercial_gestures_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_commercial_gestures_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -255,7 +255,7 @@ CREATE TABLE `credit_notes` (
   KEY `fk_credit_notes_client` (`client_id`),
   KEY `fk_credit_notes_invoice` (`invoice_id`),
   KEY `fk_credit_notes_agent` (`agent_id`),
-  CONSTRAINT `fk_credit_notes_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_credit_notes_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_credit_notes_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -303,9 +303,9 @@ CREATE TABLE `discounts` (
   KEY `fk_discounts_client` (`client_id`),
   KEY `fk_discounts_agent` (`agent_id`),
   KEY `fk_discounts_stock` (`discount_id`),
-  CONSTRAINT `fk_discounts_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_discounts_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_discounts_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_discounts_stock` FOREIGN KEY (`discount_id`) REFERENCES `discount_stock` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_discounts_stock` FOREIGN KEY (`discount_id`) REFERENCES `discount_stock` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -344,7 +344,7 @@ CREATE TABLE `equipments` (
   KEY `fk_equipments_client` (`client_id`),
   KEY `fk_equipments_stock` (`equipment_stock_id`),
   CONSTRAINT `fk_equipments_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_equipments_stock` FOREIGN KEY (`equipment_stock_id`) REFERENCES `equipment_stock` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_equipments_stock` FOREIGN KEY (`equipment_stock_id`) REFERENCES `equipment_stock` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -420,7 +420,7 @@ CREATE TABLE `messages` (
   PRIMARY KEY (`id`),
   KEY `fk_messages_client` (`client_id`),
   KEY `fk_messages_agent` (`agent_id`),
-  CONSTRAINT `fk_messages_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_messages_agent` FOREIGN KEY (`agent_id`) REFERENCES `agents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_messages_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -466,9 +466,9 @@ CREATE TABLE `moving_step_progress` (
   KEY `idx_msp_status` (`status`),
   KEY `fk_msp_step_option` (`step_option_id`),
   KEY `fk_msp_agent` (`updated_by`),
-  CONSTRAINT `fk_msp_agent` FOREIGN KEY (`updated_by`) REFERENCES `agents` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_msp_agent` FOREIGN KEY (`updated_by`) REFERENCES `agents` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_msp_moving` FOREIGN KEY (`moving_id`) REFERENCES `movings` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_msp_step_option` FOREIGN KEY (`step_option_id`) REFERENCES `moving_step_option` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_msp_step_option` FOREIGN KEY (`step_option_id`) REFERENCES `moving_step_option` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -498,7 +498,7 @@ CREATE TABLE `movings` (
   KEY `fk_movings_client` (`client_id`),
   KEY `fk_movings_current_step` (`current_step_option_id`),
   CONSTRAINT `fk_movings_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_movings_current_step` FOREIGN KEY (`current_step_option_id`) REFERENCES `moving_step_option` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+  CONSTRAINT `fk_movings_current_step` FOREIGN KEY (`current_step_option_id`) REFERENCES `moving_step_option` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -582,7 +582,7 @@ CREATE TABLE `terminations` (
   KEY `fk_terminations_client` (`client_id`),
   KEY `fk_terminations_step_option` (`termination_step_option_id`),
   CONSTRAINT `fk_terminations_client` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_terminations_step_option` FOREIGN KEY (`termination_step_option_id`) REFERENCES `termination_step_option` (`id`)
+  CONSTRAINT `fk_terminations_step_option` FOREIGN KEY (`termination_step_option_id`) REFERENCES `termination_step_option` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

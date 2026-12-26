@@ -36,15 +36,19 @@ const {
   Activation,
   ActivationLog,
   Moving,
+  MovingLog,
   MovingStepOption,
   MovingStepProgress,
   Termination,
+  TerminationLog,
   TerminationStepOption,
   Message
 } = models;
 
 const modelValues = new ClassForAllValue();
 let latestActivationLogs = new Map();
+let latestMovingLogs = new Map();
+let latestTerminationLogs = new Map();
 
 // Décrit chaque modèle exposé par l'API : noms des champs GraphQL et relations Sequelize.
 // `many` indique si la relation renvoie une liste ; `required` si elle peut être nulle.
@@ -219,8 +223,16 @@ const modelDefinitions = [
     relations: {
       client: { model: Client, many: false, required: true },
       currentStepOption: { model: MovingStepOption, many: false },
-      steps: { model: MovingStepProgress, many: true }
+      steps: { model: MovingStepProgress, many: true },
+      logs: { model: MovingLog, many: true }
     }
+  },
+  {
+    model: MovingLog,
+    collection: 'movingLogs',
+    plural: 'movingLogs',
+    singular: 'movingLog',
+    relations: { moving: { model: Moving, many: false, required: true } }
   },
   {
     model: MovingStepOption,
@@ -250,8 +262,16 @@ const modelDefinitions = [
     singular: 'termination',
     relations: {
       client: { model: Client, many: false, required: true },
-      stepOption: { model: TerminationStepOption, many: false }
+      stepOption: { model: TerminationStepOption, many: false },
+      logs: { model: TerminationLog, many: true }
     }
+  },
+  {
+    model: TerminationLog,
+    collection: 'terminationLogs',
+    plural: 'terminationLogs',
+    singular: 'terminationLog',
+    relations: { termination: { model: Termination, many: false, required: true } }
   },
   {
     model: TerminationStepOption,
@@ -360,6 +380,18 @@ for (const definition of modelDefinitions) {
           resolve: parent => latestActivationLogs.get(String(parent.get('id'))) || null
         };
       }
+      if (definition.model === Moving) {
+        fields.latestMovingLog = {
+          type: modelTypes.get(MovingLog),
+          resolve: parent => latestMovingLogs.get(String(parent.get('id'))) || null
+        };
+      }
+      if (definition.model === Termination) {
+        fields.latestTerminationLog = {
+          type: modelTypes.get(TerminationLog),
+          resolve: parent => latestTerminationLogs.get(String(parent.get('id'))) || null
+        };
+      }
 
       return fields;
     }
@@ -378,11 +410,11 @@ for (const definition of modelDefinitions) {
     args: {
       limit: { type: GraphQLInt },
       offset: { type: GraphQLInt },
-      ...(definition.model === Activation ? { status: { type: GraphQLString } } : {})
+      ...([Activation, Moving, Termination].includes(definition.model) ? { status: { type: GraphQLString } } : {})
     },
     resolve: (_, { limit, offset, status }) => {
       let rows = modelValues[definition.collection];
-      if (definition.model === Activation && status !== undefined) {
+      if ([Activation, Moving, Termination].includes(definition.model) && status !== undefined) {
         rows = rows.filter(row => row.get('status') === status);
       }
       const start = Math.max(0, offset ?? 0);
@@ -427,17 +459,25 @@ async function refreshCache() {
   });
 
   const activationLogDefinition = modelDefinitions.find(definition => definition.model === ActivationLog);
-  latestActivationLogs = new Map();
-  for (const log of modelValues[activationLogDefinition.collection]) {
-    const activationId = String(log.get('activation_id'));
-    const current = latestActivationLogs.get(activationId);
-    if (!current || new Date(log.get('created_at')) > new Date(current.get('created_at')) || (
-      new Date(log.get('created_at')).getTime() === new Date(current.get('created_at')).getTime() &&
-      Number(log.get('id')) > Number(current.get('id'))
-    )) {
-      latestActivationLogs.set(activationId, log);
+  latestActivationLogs = buildLatestLogs(modelValues[activationLogDefinition.collection], 'activation_id');
+  const movingLogDefinition = modelDefinitions.find(definition => definition.model === MovingLog);
+  latestMovingLogs = buildLatestLogs(modelValues[movingLogDefinition.collection], 'moving_id');
+  const terminationLogDefinition = modelDefinitions.find(definition => definition.model === TerminationLog);
+  latestTerminationLogs = buildLatestLogs(modelValues[terminationLogDefinition.collection], 'termination_id');
+}
+
+function buildLatestLogs(logs, foreignKey) {
+  const latestLogs = new Map();
+  for (const log of logs) {
+    const parentId = String(log.get(foreignKey));
+    const current = latestLogs.get(parentId);
+    const logDate = new Date(log.get('created_at')).getTime();
+    const currentDate = current ? new Date(current.get('created_at')).getTime() : -Infinity;
+    if (!current || logDate > currentDate || (logDate === currentDate && Number(log.get('id')) > Number(current.get('id')))) {
+      latestLogs.set(parentId, log);
     }
   }
+  return latestLogs;
 }
 
 // Programme le rafraîchissement suivant après la fin du précédent pour éviter
